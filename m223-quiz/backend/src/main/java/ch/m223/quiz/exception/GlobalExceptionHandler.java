@@ -2,6 +2,7 @@ package ch.m223.quiz.exception;
 
 import ch.m223.quiz.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -35,5 +36,17 @@ public class GlobalExceptionHandler {
     public ErrorResponse handleInvalidQuestion(InvalidQuestionException exception) {
         return new ErrorResponse(400, "Die Eingaben sind ungültig.",
                 Map.of(exception.getField(), exception.getMessage()));
+    }
+    
+    @ExceptionHandler(UsernameTakenException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleUsernameTaken(UsernameTakenException exception) {
+        return new ErrorResponse(409, exception.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponse handleBadCredentials(BadCredentialsException exception) {
+        return new ErrorResponse(401, exception.getMessage(), Map.of());
     }
 }

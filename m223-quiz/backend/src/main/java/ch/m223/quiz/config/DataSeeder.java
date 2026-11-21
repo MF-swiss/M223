@@ -2,9 +2,13 @@ package ch.m223.quiz.config;
 
 import ch.m223.quiz.model.Category;
 import ch.m223.quiz.model.Question;
+import ch.m223.quiz.model.AppUser;
+import ch.m223.quiz.model.Role;
+import ch.m223.quiz.repository.AppUserRepository;
 import ch.m223.quiz.repository.CategoryRepository;
 import ch.m223.quiz.repository.QuestionRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -14,10 +18,15 @@ public class DataSeeder implements CommandLineRunner {
 
     private final CategoryRepository categoryRepository;
     private final QuestionRepository questionRepository;
+    private final AppUserRepository appUserRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DataSeeder(CategoryRepository categoryRepository, QuestionRepository questionRepository) {
+    public DataSeeder(CategoryRepository categoryRepository, QuestionRepository questionRepository,
+                      AppUserRepository appUserRepository, PasswordEncoder passwordEncoder) {
         this.categoryRepository = categoryRepository;
         this.questionRepository = questionRepository;
+        this.appUserRepository = appUserRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -33,6 +42,12 @@ public class DataSeeder implements CommandLineRunner {
                             List.of("5", "6", "7", "11"), "6"),
                     new Question(geografie, "Welcher Kanton ist der grösste der Schweiz?",
                             List.of("Bern", "Wallis", "Graubünden", "Zürich"), "Graubünden")));
+        }
+        if (appUserRepository.count() == 0) {
+            appUserRepository.saveAll(List.of(
+                    new AppUser("admin", passwordEncoder.encode("quiz1234"), Role.ADMIN),
+                    new AppUser("lea", passwordEncoder.encode("quiz1234"), Role.PLAYER),
+                    new AppUser("noah", passwordEncoder.encode("quiz1234"), Role.PLAYER)));
         }
     }
 }
