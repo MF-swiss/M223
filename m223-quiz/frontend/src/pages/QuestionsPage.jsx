@@ -10,6 +10,7 @@ function QuestionsPage() {
   const [error, setError] = useState(null);
 
   const { auth } = useAuth();
+  const isAdmin = auth?.role === "ADMIN";
 
   useEffect(() => {
     async function loadQuestions() {
@@ -94,7 +95,7 @@ function QuestionsPage() {
               </small>
             </span>
 
-            {auth && (
+            {isAdmin && (
               <>
                 <Link
                   className="btn"
@@ -116,15 +117,6 @@ function QuestionsPage() {
           </li>
         ))}
       </ul>
-
-      {auth && (
-        <Link
-          className="btn btn-primary"
-          to="/questions/new"
-        >
-          Neue Frage
-        </Link>
-      )}
     </>
   );
 }
