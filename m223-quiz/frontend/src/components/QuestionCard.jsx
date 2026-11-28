@@ -11,7 +11,7 @@ function QuestionCard({ question, number, total, onAnswer, onNext }) {
 
   function handleClick(answer) {
     setSelected(answer);
-    onAnswer(answer === correct);
+    onAnswer(answer);
   }
 
   function classFor(answer) {

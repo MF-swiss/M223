@@ -3,11 +3,13 @@ package ch.m223.quiz.service;
 import ch.m223.quiz.dto.QuestionDTO;
 import ch.m223.quiz.dto.QuestionFormDTO;
 import ch.m223.quiz.exception.InvalidQuestionException;
+import ch.m223.quiz.exception.QuestionInUseException;
 import ch.m223.quiz.exception.QuestionNotFoundException;
 import ch.m223.quiz.mapper.QuestionMapper;
 import ch.m223.quiz.model.Category;
 import ch.m223.quiz.model.Question;
 import ch.m223.quiz.repository.CategoryRepository;
+import ch.m223.quiz.repository.GameAnswerRepository;
 import ch.m223.quiz.repository.QuestionRepository;
 import org.springframework.stereotype.Service;
 
@@ -19,6 +21,7 @@ public class QuestionService {
 
     private final QuestionRepository questionRepository;
     private final CategoryRepository categoryRepository;
+    private final GameAnswerRepository gameAnswerRepository;
 
     public QuestionService(QuestionRepository questionRepository, CategoryRepository categoryRepository) {
         this.questionRepository = questionRepository;
@@ -64,6 +67,11 @@ public class QuestionService {
 
     public void deleteQuestion(Long id) {
         Question question = findQuestion(id);
+
+        if (gameAnswerRepository.existsByQuestionId(id)) {
+            throw new QuestionInUseException(id);
+        }
+
         questionRepository.delete(question);
     }
 
@@ -84,4 +92,14 @@ public class QuestionService {
         return category.orElseThrow(() -> new InvalidQuestionException("category",
                 "Die Kategorie " + name + " gibt es nicht."));
     }
+
+    public QuestionService(
+        QuestionRepository questionRepository,
+        CategoryRepository categoryRepository,
+        GameAnswerRepository gameAnswerRepository) {
+
+    this.questionRepository = questionRepository;
+    this.categoryRepository = categoryRepository;
+    this.gameAnswerRepository = gameAnswerRepository;
+}
 }

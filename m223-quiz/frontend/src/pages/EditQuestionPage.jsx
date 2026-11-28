@@ -47,10 +47,11 @@ function EditQuestionPage() {
           },
           body: JSON.stringify(updatedQuestion),
         }
-        if (response.status === 401) {
-          return;
-        }
       );
+
+      if (response.status === 401) {
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(`Status ${response.status}`);

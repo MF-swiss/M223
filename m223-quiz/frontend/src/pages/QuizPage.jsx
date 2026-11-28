@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { API_URL } from "../api";
+import { API_URL, apiFetch } from "../api";
+import { useAuth } from "../auth/useAuth";
 import QuestionCard from "../components/QuestionCard";
 import QuizResult from "../components/QuizResult";
 
@@ -9,6 +10,11 @@ function QuizPage() {
   const [error, setError] = useState(null);
   const [score, setScore] = useState(0);
   const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [savedGame, setSavedGame] = useState(null);
+  const [saveError, setSaveError] = useState(null);
+
+  const { auth } = useAuth();
 
   useEffect(() => {
     async function loadQuestions() {
@@ -31,19 +37,65 @@ function QuizPage() {
   const question = questions[index];
   const isFinished = index === questions.length;
 
-  function handleAnswer(isCorrect) {
-    if (isCorrect) {
+  function handleAnswer(chosen) {
+    if (chosen === question.correct) {
       setScore(score + 1);
+    }
+
+    setAnswers([
+      ...answers,
+      {
+        questionId: question.id,
+        chosen: chosen,
+      },
+    ]);
+  }
+
+  async function saveGame() {
+    try {
+      const response = await apiFetch("/games", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          answers: answers,
+        }),
+      });
+
+      if (response.status === 401) {
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(`Status ${response.status}`);
+      }
+
+      const game = await response.json();
+
+      setSavedGame(game);
+    } catch (err) {
+      setSaveError(err.message);
     }
   }
 
+
   function handleNext() {
-    setIndex(index + 1);
+    const next = index + 1;
+
+    setIndex(next);
+
+    if (next === questions.length && auth) {
+      saveGame();
+    }
   }
 
   function handleRestart() {
     setIndex(0);
     setScore(0);
+    setAnswers([]);
+    setSavedGame(null);
+    setSaveError(null);
   }
 
   if (isLoading) {
@@ -63,11 +115,34 @@ function QuizPage() {
       <p className="score">Punkte <b>{score}</b> von {questions.length}</p>
 
       {isFinished ? (
-        <QuizResult
-          score={score}
-          total={questions.length}
-          onRestart={handleRestart}
-        />
+        <>
+          {savedGame && (
+            <p className="alert alert-success">
+              Gespeichert: {savedGame.score} von {savedGame.total} Punkten,
+              gerechnet vom Server.
+            </p>
+          )}
+
+          {saveError && (
+            <p className="alert alert-error">
+              Das Spiel konnte nicht gespeichert werden:
+              {saveError}
+            </p>
+          )}
+
+          {!auth && (
+            <p className="alert alert-warning">
+              Nicht gespeichert. Dein Resultat zählt erst,
+              wenn du angemeldet bist.
+            </p>
+          )}
+
+          <QuizResult
+            score={score}
+            total={questions.length}
+            onRestart={handleRestart}
+          />
+        </>
       ) : (
         <QuestionCard
           key={question.id}

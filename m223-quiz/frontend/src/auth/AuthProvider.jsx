@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 
-import AuthContext from "./AuthContext";
+import { AuthContext } from "./AuthContext";
 import { setUnauthorizedHandler } from "../api";
 
 function loadAuth() {

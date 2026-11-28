@@ -43,6 +43,11 @@ function QuestionsPage() {
         method: "DELETE",
       });
 
+      if (response.status === 409) {
+        const body = await response.json();
+        throw new Error(body.message);
+      }
+      
       if (!response.ok) {
         throw new Error(`Status ${response.status}`);
       }
