@@ -1,24 +1,31 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
-import { API_URL } from "../api";
 
-function QuestionsPage({ isLoggedIn }) {
+import { API_URL, apiFetch } from "../api";
+import { useAuth } from "../auth/useAuth";
+
+function QuestionsPage() {
   const [questions, setQuestions] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const { auth } = useAuth();
 
   useEffect(() => {
     async function loadQuestions() {
       try {
         const response = await fetch(`${API_URL}/questions`);
+
         if (!response.ok) {
           throw new Error(`Status ${response.status}`);
         }
+
         const data = await response.json();
         setQuestions(data);
       } catch (err) {
         setError(err.message);
       }
+
       setIsLoading(false);
     }
 
@@ -31,20 +38,30 @@ function QuestionsPage({ isLoggedIn }) {
     }
 
     try {
-      const response = await fetch(`${API_URL}/questions/${id}`, {
+      const response = await apiFetch(`/questions/${id}`, {
         method: "DELETE",
       });
+
       if (!response.ok) {
         throw new Error(`Status ${response.status}`);
       }
-      setQuestions(questions.filter((question) => question.id !== id));
+
+      setQuestions(
+        questions.filter((question) => question.id !== id)
+      );
     } catch (err) {
-      window.alert(`Die Frage konnte nicht gelöscht werden: ${err.message}`);
+      window.alert(
+        `Die Frage konnte nicht gelöscht werden: ${err.message}`
+      );
     }
   }
 
   if (isLoading) {
-    return <p className="loading">Fragen werden geladen</p>;
+    return (
+      <p className="loading">
+        Fragen werden geladen
+      </p>
+    );
   }
 
   if (error) {
@@ -58,24 +75,39 @@ function QuestionsPage({ isLoggedIn }) {
   return (
     <>
       <h2>Fragenliste</h2>
-      <p className="muted">{questions.length} Fragen</p>
+
+      <p className="muted">
+        {questions.length} Fragen
+      </p>
 
       <ul className="list">
         {questions.map((question) => (
           <li key={question.id}>
-            <span className="badge badge-accent">{question.category}</span>
+            <span className="badge badge-accent">
+              {question.category}
+            </span>
+
             <span className="title">
               {question.text}
-              <small>Richtig ist {question.correct}</small>
+              <small>
+                Richtig ist {question.correct}
+              </small>
             </span>
-            {isLoggedIn && (
+
+            {auth && (
               <>
-                <Link className="btn" to={`/questions/${question.id}/edit`}>
+                <Link
+                  className="btn"
+                  to={`/questions/${question.id}/edit`}
+                >
                   Bearbeiten
                 </Link>
+
                 <button
                   className="btn-danger"
-                  onClick={() => handleDelete(question.id)}
+                  onClick={() =>
+                    handleDelete(question.id)
+                  }
                 >
                   Löschen
                 </button>
@@ -85,8 +117,11 @@ function QuestionsPage({ isLoggedIn }) {
         ))}
       </ul>
 
-      {isLoggedIn && (
-        <Link className="btn btn-primary" to="/questions/new">
+      {auth && (
+        <Link
+          className="btn btn-primary"
+          to="/questions/new"
+        >
           Neue Frage
         </Link>
       )}

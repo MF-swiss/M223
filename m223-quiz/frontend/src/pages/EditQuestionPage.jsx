@@ -1,27 +1,35 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router";
-import { API_URL } from "../api";
+
+import { apiFetch } from "../api";
 import QuestionForm from "../components/QuestionForm";
 
 function EditQuestionPage() {
   const { id } = useParams();
+
   const [question, setQuestion] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
+
   const navigate = useNavigate();
 
   useEffect(() => {
     async function loadQuestion() {
       try {
-        const response = await fetch(`${API_URL}/questions/${id}`);
+        const response = await apiFetch(
+          `/questions/${id}`
+        );
+
         if (!response.ok) {
           throw new Error(`Status ${response.status}`);
         }
+
         const data = await response.json();
         setQuestion(data);
       } catch (err) {
         setError(err.message);
       }
+
       setIsLoading(false);
     }
 
@@ -30,22 +38,38 @@ function EditQuestionPage() {
 
   async function handleSave(updatedQuestion) {
     try {
-      const response = await fetch(`${API_URL}/questions/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updatedQuestion),
-      });
+      const response = await apiFetch(
+        `/questions/${id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(updatedQuestion),
+        }
+        if (response.status === 401) {
+          return;
+        }
+      );
+
       if (!response.ok) {
         throw new Error(`Status ${response.status}`);
       }
+
       navigate("/questions");
     } catch (err) {
-      window.alert(`Die Frage konnte nicht gespeichert werden: ${err.message}`);
+      window.alert(
+        `Die Frage konnte nicht gespeichert werden: ${err.message}`
+      );
     }
   }
 
   if (isLoading) {
-    return <p className="loading">Frage wird geladen</p>;
+    return (
+      <p className="loading">
+        Frage wird geladen
+      </p>
+    );
   }
 
   if (error) {
@@ -59,7 +83,11 @@ function EditQuestionPage() {
   return (
     <section>
       <h2>Frage bearbeiten</h2>
-      <QuestionForm initialQuestion={question} onSave={handleSave} />
+
+      <QuestionForm
+        initialQuestion={question}
+        onSave={handleSave}
+      />
     </section>
   );
 }

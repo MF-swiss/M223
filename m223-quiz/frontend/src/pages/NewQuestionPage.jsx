@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { API_URL } from "../api";
+
+import { apiFetch } from "../api";
 import QuestionForm from "../components/QuestionForm";
 
 const emptyQuestion = {
@@ -16,14 +17,21 @@ function NewQuestionPage() {
 
   async function handleSave(question) {
     try {
-      const response = await fetch(`${API_URL}/questions`, {
+      const response = await apiFetch("/questions", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(question),
       });
+
       if (!response.ok) {
         throw new Error(`Status ${response.status}`);
       }
+      if (response.status === 401) {
+        return;
+      }
+
       navigate("/questions");
     } catch (err) {
       setError(err.message);
@@ -40,7 +48,10 @@ function NewQuestionPage() {
         </p>
       )}
 
-      <QuestionForm initialQuestion={emptyQuestion} onSave={handleSave} />
+      <QuestionForm
+        initialQuestion={emptyQuestion}
+        onSave={handleSave}
+      />
     </section>
   );
 }

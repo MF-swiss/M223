@@ -1,27 +1,56 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
+
 import AuthContext from "./AuthContext";
+import { setUnauthorizedHandler } from "../api";
 
-export default function AuthProvider({ children }) {
-  const [auth, setAuth] = useState(null);
+function loadAuth() {
+  const saved = sessionStorage.getItem("auth");
+  return saved ? JSON.parse(saved) : null;
+}
 
-  function login(authData) {
-    setAuth(authData);
-    sessionStorage.setItem("auth", JSON.stringify(authData));
+function AuthProvider({ children }) {
+  const [auth, setAuth] = useState(loadAuth);
+  const [message, setMessage] = useState(null);
+
+  const navigate = useNavigate();
+
+  function login(loginResponse) {
+    sessionStorage.setItem(
+      "auth",
+      JSON.stringify(loginResponse)
+    );
+
+    setAuth(loginResponse);
+    setMessage(null);
   }
 
   function logout() {
-    setAuth(null);
     sessionStorage.removeItem("auth");
+    setAuth(null);
   }
 
-return (
-  <AuthContext.Provider
-    value={{
-      auth,
-      login,
-      logout,
-    }}
-  >
-    {children}
-  </AuthContext.Provider>
-)}
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      sessionStorage.removeItem("auth");
+      setAuth(null);
+      setMessage("Deine Anmeldung ist abgelaufen.");
+      navigate("/login");
+    });
+  }, [navigate]);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        auth,
+        message,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export default AuthProvider;
