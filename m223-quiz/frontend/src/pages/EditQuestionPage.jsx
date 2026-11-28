@@ -44,7 +44,7 @@ function EditQuestionPage() {
         const data = await response.json();
         setQuestion(data);
       } catch (err) {
-        setError(err.message); 
+        setError(err.message);
       } finally {
         setIsLoading(false);
       }
