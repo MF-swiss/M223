@@ -26,7 +26,13 @@ function QuestionForm({ initialQuestion, onSave }) {
       return;
     }
 
-    onSave({ category, text, answers, correct });
+    onSave({
+      category,
+      text,
+      answers,
+      correct,
+      version: initialQuestion.version,
+    });
   }
 
   return (

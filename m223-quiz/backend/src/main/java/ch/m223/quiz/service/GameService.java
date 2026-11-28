@@ -52,8 +52,6 @@ public class GameService {
      */
     @Transactional
     public GameDTO saveGame(GameFormDTO form, String username) {
-        
-        public GameDTO saveGame(GameFormDTO form, String username) {
         AppUser player = appUserRepository.findByUsername(username).orElseThrow();
         GameSession game = gameSessionRepository.save(new GameSession(player, Instant.now()));
 

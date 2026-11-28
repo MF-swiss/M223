@@ -3,6 +3,7 @@ package ch.m223.quiz.service;
 import ch.m223.quiz.dto.QuestionDTO;
 import ch.m223.quiz.dto.QuestionFormDTO;
 import ch.m223.quiz.exception.InvalidQuestionException;
+import ch.m223.quiz.exception.QuestionChangedException;
 import ch.m223.quiz.exception.QuestionInUseException;
 import ch.m223.quiz.exception.QuestionNotFoundException;
 import ch.m223.quiz.mapper.QuestionMapper;
@@ -12,6 +13,7 @@ import ch.m223.quiz.repository.CategoryRepository;
 import ch.m223.quiz.repository.GameAnswerRepository;
 import ch.m223.quiz.repository.QuestionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,18 +25,25 @@ public class QuestionService {
     private final CategoryRepository categoryRepository;
     private final GameAnswerRepository gameAnswerRepository;
 
-    public QuestionService(QuestionRepository questionRepository, CategoryRepository categoryRepository) {
+    public QuestionService(
+            QuestionRepository questionRepository,
+            CategoryRepository categoryRepository,
+            GameAnswerRepository gameAnswerRepository) {
+
         this.questionRepository = questionRepository;
         this.categoryRepository = categoryRepository;
+        this.gameAnswerRepository = gameAnswerRepository;
     }
 
     public List<QuestionDTO> getAllQuestions(String category) {
         List<Question> questions;
+
         if (category == null) {
             questions = questionRepository.findAll();
         } else {
             questions = questionRepository.findByCategoryName(category);
         }
+
         return questions.stream()
                 .map(QuestionMapper::toDTO)
                 .toList();
@@ -47,21 +56,43 @@ public class QuestionService {
 
     public QuestionDTO createQuestion(QuestionFormDTO form) {
         checkCorrectAnswer(form);
+
         Category category = findCategory(form.category());
-        Question question = QuestionMapper.toEntity(form, category);
-        Question saved = questionRepository.save(question);
+
+        Question question =
+                QuestionMapper.toEntity(form, category);
+
+        Question saved =
+                questionRepository.save(question);
+
         return QuestionMapper.toDTO(saved);
     }
 
-    public QuestionDTO updateQuestion(Long id, QuestionFormDTO form) {
+    @Transactional
+    public QuestionDTO updateQuestion(
+            Long id,
+            QuestionFormDTO form) {
+
         checkCorrectAnswer(form);
-        Category category = findCategory(form.category());
-        Question question = findQuestion(id);
+
+        Category category =
+                findCategory(form.category());
+
+        Question question =
+                findQuestion(id);
+
+        if (!form.version().equals(question.getVersion())) {
+            throw new QuestionChangedException();
+        }
+
         question.setCategory(category);
         question.setText(form.text());
         question.setAnswers(form.answers());
         question.setCorrect(form.correct());
-        Question saved = questionRepository.save(question);
+
+        Question saved =
+                questionRepository.saveAndFlush(question);
+
         return QuestionMapper.toDTO(saved);
     }
 
@@ -76,30 +107,34 @@ public class QuestionService {
     }
 
     private Question findQuestion(Long id) {
-        Optional<Question> question = questionRepository.findById(id);
-        return question.orElseThrow(() -> new QuestionNotFoundException(id));
+        Optional<Question> question =
+                questionRepository.findById(id);
+
+        return question.orElseThrow(
+                () -> new QuestionNotFoundException(id)
+        );
     }
 
-    private void checkCorrectAnswer(QuestionFormDTO form) {
+    private void checkCorrectAnswer(
+            QuestionFormDTO form) {
+
         if (!form.answers().contains(form.correct())) {
-            throw new InvalidQuestionException("correct",
-                    "Schreib eine der vier Antworten genau gleich ab.");
+            throw new InvalidQuestionException(
+                    "correct",
+                    "Schreib eine der vier Antworten genau gleich ab."
+            );
         }
     }
 
     private Category findCategory(String name) {
-        Optional<Category> category = categoryRepository.findByName(name);
-        return category.orElseThrow(() -> new InvalidQuestionException("category",
-                "Die Kategorie " + name + " gibt es nicht."));
+        Optional<Category> category =
+                categoryRepository.findByName(name);
+
+        return category.orElseThrow(
+                () -> new InvalidQuestionException(
+                        "category",
+                        "Die Kategorie " + name + " gibt es nicht."
+                )
+        );
     }
-
-    public QuestionService(
-        QuestionRepository questionRepository,
-        CategoryRepository categoryRepository,
-        GameAnswerRepository gameAnswerRepository) {
-
-    this.questionRepository = questionRepository;
-    this.categoryRepository = categoryRepository;
-    this.gameAnswerRepository = gameAnswerRepository;
-}
 }

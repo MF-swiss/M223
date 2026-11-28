@@ -9,6 +9,7 @@ const emptyQuestion = {
   text: "",
   answers: ["", "", "", ""],
   correct: "",
+  version: 0,
 };
 
 function NewQuestionPage() {

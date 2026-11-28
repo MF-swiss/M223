@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 public record QuestionFormDTO(
+
         @NotBlank(message = "Wähl eine Kategorie.")
         String category,
 
@@ -14,9 +15,21 @@ public record QuestionFormDTO(
         String text,
 
         @NotNull(message = "Füll alle vier Antworten aus.")
-        @Size(min = 4, max = 4, message = "Füll alle vier Antworten aus.")
-        List<@NotBlank(message = "Füll alle vier Antworten aus.") String> answers,
+        @Size(min = 4, max = 4,
+                message = "Füll alle vier Antworten aus.")
+        List<
+                @NotBlank(
+                        message = "Füll alle vier Antworten aus."
+                )
+                String> answers,
 
-        @NotBlank(message = "Schreib eine der vier Antworten genau gleich ab.")
-        String correct) {
+        @NotBlank(
+                message =
+                        "Schreib eine der vier Antworten genau gleich ab."
+        )
+        String correct,
+
+        @NotNull
+        Long version
+) {
 }

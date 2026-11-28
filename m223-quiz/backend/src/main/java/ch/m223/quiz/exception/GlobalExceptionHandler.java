@@ -4,6 +4,7 @@ import ch.m223.quiz.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -48,5 +49,40 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public ErrorResponse handleBadCredentials(BadCredentialsException exception) {
         return new ErrorResponse(401, exception.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(QuestionChangedException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleQuestionChanged(
+            QuestionChangedException exception) {
+
+        return new ErrorResponse(
+                409,
+                exception.getMessage(),
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(QuestionInUseException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleQuestionInUse(
+            QuestionInUseException exception) {
+        return new ErrorResponse(
+                409,
+                exception.getMessage(),
+                Map.of()
+        );
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ErrorResponse handleOptimisticLocking(
+            ObjectOptimisticLockingFailureException exception) {
+
+        return new ErrorResponse(
+                409,
+                "Die Frage wurde inzwischen von jemand anderem geändert. Lade sie neu und versuche es nochmals.",
+                Map.of()
+        );
     }
 }

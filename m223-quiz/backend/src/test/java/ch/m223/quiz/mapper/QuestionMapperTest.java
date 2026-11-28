@@ -18,6 +18,7 @@ class QuestionMapperTest {
         Question question = new Question(category, "Welche Sprache versteht jeder Browser?",
                 List.of("Java", "JavaScript", "Python", "C#"), "JavaScript");
         ReflectionTestUtils.setField(question, "id", 1L);
+        ReflectionTestUtils.setField(question, "version", 0L);
 
         QuestionDTO dto = QuestionMapper.toDTO(question);
 
@@ -26,5 +27,6 @@ class QuestionMapperTest {
         assertEquals("Welche Sprache versteht jeder Browser?", dto.text());
         assertEquals(List.of("Java", "JavaScript", "Python", "C#"), dto.answers());
         assertEquals("JavaScript", dto.correct());
+        assertEquals(0L, dto.version());
     }
 }

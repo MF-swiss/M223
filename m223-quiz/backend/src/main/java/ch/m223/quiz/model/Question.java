@@ -8,13 +8,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.util.List;
+
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "questions")
 public class Question {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -28,6 +30,10 @@ public class Question {
     private List<String> answers;
 
     private String correct;
+
+    @Version
+    @ColumnDefault("0")
+    private Long version;
 
     public Question() {
     }
@@ -73,5 +79,9 @@ public class Question {
 
     public void setCorrect(String correct) {
         this.correct = correct;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 }

@@ -13,7 +13,8 @@ http:
         "category": "Kunst",
         "text": "Wie viele Minuten dauert ein Fussballspiel ohne Nachspielzeit?",
         "answers": ["45", "80", "90", "120"],
-        "correct": "90"
+        "correct": "90",
+        "version": 0
       }
   auth: inherit
 

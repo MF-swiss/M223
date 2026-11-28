@@ -16,7 +16,9 @@ public class QuestionMapper {
                 question.getCategory().getName(),
                 question.getText(),
                 question.getAnswers(),
-                question.getCorrect());
+                question.getCorrect(),
+                question.getVersion()
+        );
     }
 
     public static Question toEntity(QuestionFormDTO form, Category category) {

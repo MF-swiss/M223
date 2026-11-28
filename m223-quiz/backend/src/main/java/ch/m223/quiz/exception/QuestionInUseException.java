@@ -10,15 +10,3 @@ public class QuestionInUseException
         );
     }
 }
-
-@ExceptionHandler(QuestionInUseException.class)
-@ResponseStatus(HttpStatus.CONFLICT)
-public ErrorResponse handleQuestionInUse(
-        QuestionInUseException exception) {
-
-    return new ErrorResponse(
-            409,
-            exception.getMessage(),
-            Map.of()
-    );
-}

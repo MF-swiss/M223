@@ -10,7 +10,8 @@ http:
     type: json
     data: |-
       {
-        "text": "Ohne Antworten"
+        "text": "Ohne Antworten",
+        "version": 0
       }
   auth: inherit
 

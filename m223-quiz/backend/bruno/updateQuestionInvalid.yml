@@ -13,7 +13,8 @@ http:
         "category": "Technik",
         "text": "",
         "answers": ["Java", "JavaScript", "", "C#"],
-        "correct": "JavaScript"
+        "correct": "JavaScript",
+        "version": 0
       }
   auth: inherit
 
