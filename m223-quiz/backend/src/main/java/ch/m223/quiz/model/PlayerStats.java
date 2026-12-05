@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.util.List;
 
 @Entity
 @Table(name = "player_stats")
@@ -28,6 +29,22 @@ public class PlayerStats {
 
     public PlayerStats(AppUser player) {
         this.player = player;
+    }
+
+    public int getGamesPlayed() {
+        return gamesPlayed;
+    }
+
+    public int getBestScore() {
+        return bestScore;
+    }
+
+    public int getTotalScore() {
+        return totalScore;
+    }
+
+    public AppUser getPlayer() {
+        return player;
     }
 
     public void addGame(int score) {

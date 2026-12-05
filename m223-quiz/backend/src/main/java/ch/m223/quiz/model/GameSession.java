@@ -45,6 +45,11 @@ public class GameSession {
         return id;
     }
 
+    public AppUser getPlayer() {
+        return player;
+    }
+
+
     public Instant getPlayedAt() {
         return playedAt;
     }
