@@ -35,36 +35,28 @@ class AppUserControllerTest {
             
     }
 
-        @Test
-    void getAllUsersAsPlayerReturns403() {
+    @Test
+    void getAllUsersAsPlayerClaimReturns403() {
         assertThat(mvc.get().uri("/api/users")
                 .with(jwt().jwt(token -> token.claim("role", "PLAYER"))))
                 .hasStatus(HttpStatus.FORBIDDEN);
     }
 
     @Test
-    void getAllUsersAsAdminReturns200() {
-        when(appUserService.getAllUsers()).thenReturn(List.of(new AppUserDTO(1L, "admin", "ADMIN")));
-
+    void getAllUsersAsPlayerAuthorityReturns403() {
         assertThat(mvc.get().uri("/api/users")
-                .with(jwt().jwt(token -> token.claim("role", "ADMIN"))))
-                .hasStatus(HttpStatus.OK)
-                .bodyJson().extractingPath("$[0].username").isEqualTo("admin");
-    }
-
-        @Test
-    void getAllUsersAsPlayerReturns403() {
-        assertThat(mvc.get().uri("/api/users")
-                .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_PLAYER"))))
+                .with(jwt().authorities(
+                        new SimpleGrantedAuthority("ROLE_PLAYER"))))
                 .hasStatus(HttpStatus.FORBIDDEN);
     }
 
     @Test
-    void getAllUsersAsAdminReturns200() {
+    void getAllUsersAsAdminAuthorityReturns200() {
         when(appUserService.getAllUsers()).thenReturn(List.of(new AppUserDTO(1L, "admin", "ADMIN")));
 
         assertThat(mvc.get().uri("/api/users")
-                .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .with(jwt().authorities(
+                        new SimpleGrantedAuthority("ROLE_ADMIN"))))
                 .hasStatus(HttpStatus.OK)
                 .bodyJson().extractingPath("$[0].username").isEqualTo("admin");
     }

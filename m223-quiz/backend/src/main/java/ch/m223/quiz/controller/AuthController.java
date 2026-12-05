@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 import ch.m223.quiz.dto.AvailabilityDTO;
 import ch.m223.quiz.dto.LoginRequest;
@@ -31,6 +33,7 @@ public class AuthController {
     }
 
     @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
     public AppUserDTO register(@Valid @RequestBody RegisterRequest request) {
         return appUserService.register(request);
     }

@@ -81,7 +81,7 @@ public class GameService {
     }
 
     private void updateStats(AppUser player, int score) {
-            PlayerStats stats = playerStatsRepository.findByPlayer(player)
+            PlayerStats stats = playerStatsRepository.findForUpdateByPlayer(player)
                     .orElseGet(() -> new PlayerStats(player));
             stats.addGame(score);
             playerStatsRepository.save(stats);
@@ -109,7 +109,7 @@ public class GameService {
             AppUser player) {
 
         PlayerStats stats = playerStatsRepository
-                .findByPlayer(player)
+                .findForUpdateByPlayer(player)
                 .orElseGet(() -> new PlayerStats(player));
 
         stats.recalculate(
@@ -149,7 +149,7 @@ public class GameService {
     public void deleteGame(Long id, String username) {
 
         GameSession game = gameSessionRepository
-                .findById(id)
+                .findForUpdateById(id)
                 .orElseThrow(() -> new GameNotFoundException(id));
 
         AppUser user = appUserRepository

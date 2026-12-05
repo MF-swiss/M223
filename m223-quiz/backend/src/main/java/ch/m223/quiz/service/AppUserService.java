@@ -19,6 +19,8 @@ import ch.m223.quiz.model.PlayerStats;
 import ch.m223.quiz.model.Role;
 import ch.m223.quiz.repository.AppUserRepository;
 import ch.m223.quiz.repository.PlayerStatsRepository;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataIntegrityViolationException;
 
 @Service
 public class AppUserService {
@@ -50,15 +52,37 @@ public class AppUserService {
         this.playerStatsRepository = playerStatsRepository;
     }
 
+    @Transactional
     public AppUserDTO register(RegisterRequest request) {
+
         String username = normalize(request.username());
+
         if (appUserRepository.existsByUsername(username)) {
             throw new UsernameTakenException(username);
         }
+
         String hash = passwordEncoder.encode(request.password());
-        AppUser user = new AppUser(username, hash, Role.PLAYER);
-        AppUser saved = appUserRepository.save(user);
-        return toDTO(saved);
+
+        AppUser user = new AppUser(
+                username,
+                hash,
+                Role.PLAYER
+        );
+
+        try {
+
+            AppUser saved = appUserRepository.save(user);
+
+            playerStatsRepository.save(
+                    new PlayerStats(saved)
+            );
+
+            return toDTO(saved);
+
+        } catch (DataIntegrityViolationException exception) {
+
+            throw new UsernameTakenException(username);
+        }
     }
 
     private AppUserDTO toDTO(AppUser user) {

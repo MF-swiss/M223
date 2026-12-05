@@ -65,7 +65,7 @@ class GameServiceTest {
         AppUser lea =
                 new AppUser("lea", "x", Role.PLAYER);
 
-        when(gameSessionRepository.findById(5L))
+        when(gameSessionRepository.findForUpdateById(5L))
                 .thenReturn(
                         Optional.of(
                                 new GameSession(

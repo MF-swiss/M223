@@ -10,6 +10,8 @@ import ch.m223.quiz.repository.QuestionRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import ch.m223.quiz.repository.PlayerStatsRepository;
+import ch.m223.quiz.model.PlayerStats;
 
 import java.util.List;
 
@@ -20,13 +22,19 @@ public class DataSeeder implements CommandLineRunner {
     private final QuestionRepository questionRepository;
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
+    private final PlayerStatsRepository playerStatsRepository;
 
-    public DataSeeder(CategoryRepository categoryRepository, QuestionRepository questionRepository,
-                      AppUserRepository appUserRepository, PasswordEncoder passwordEncoder) {
+    public DataSeeder(CategoryRepository categoryRepository,
+                    QuestionRepository questionRepository,
+                    AppUserRepository appUserRepository,
+                    PasswordEncoder passwordEncoder,
+                    PlayerStatsRepository playerStatsRepository) {
+
         this.categoryRepository = categoryRepository;
         this.questionRepository = questionRepository;
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
+        this.playerStatsRepository = playerStatsRepository;
     }
 
     @Override
@@ -48,6 +56,16 @@ public class DataSeeder implements CommandLineRunner {
                     new AppUser("admin", passwordEncoder.encode("quiz1234"), Role.ADMIN),
                     new AppUser("lea", passwordEncoder.encode("quiz1234"), Role.PLAYER),
                     new AppUser("noah", passwordEncoder.encode("quiz1234"), Role.PLAYER)));
+        }
+
+        for (AppUser user : appUserRepository.findAll()) {
+
+            if (playerStatsRepository.findByPlayer(user).isEmpty()) {
+
+                playerStatsRepository.save(
+                        new PlayerStats(user)
+                );
+            }
         }
     }
 }
