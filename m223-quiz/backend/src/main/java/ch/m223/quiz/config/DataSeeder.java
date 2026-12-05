@@ -12,6 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import ch.m223.quiz.repository.PlayerStatsRepository;
 import ch.m223.quiz.model.PlayerStats;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -23,18 +24,21 @@ public class DataSeeder implements CommandLineRunner {
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final PlayerStatsRepository playerStatsRepository;
+    private final String seedPassword;
 
     public DataSeeder(CategoryRepository categoryRepository,
                     QuestionRepository questionRepository,
                     AppUserRepository appUserRepository,
                     PasswordEncoder passwordEncoder,
-                    PlayerStatsRepository playerStatsRepository) {
+                    PlayerStatsRepository playerStatsRepository,
+                    @Value("${quiz.seed.password}") String seedPassword) {
 
         this.categoryRepository = categoryRepository;
         this.questionRepository = questionRepository;
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.playerStatsRepository = playerStatsRepository;
+        this.seedPassword = seedPassword;
     }
 
     @Override
@@ -53,10 +57,11 @@ public class DataSeeder implements CommandLineRunner {
         }
         if (appUserRepository.count() == 0) {
             appUserRepository.saveAll(List.of(
-                    new AppUser("admin", passwordEncoder.encode("quiz1234"), Role.ADMIN),
-                    new AppUser("lea", passwordEncoder.encode("quiz1234"), Role.PLAYER),
-                    new AppUser("noah", passwordEncoder.encode("quiz1234"), Role.PLAYER)));
-        }
+                    new AppUser("admin", passwordEncoder.encode(seedPassword), Role.ADMIN),
+                    new AppUser("lea", passwordEncoder.encode(seedPassword), Role.PLAYER),
+                    new AppUser("noah", passwordEncoder.encode(seedPassword), Role.PLAYER)
+        ));
+    }
 
         for (AppUser user : appUserRepository.findAll()) {
 
@@ -69,3 +74,4 @@ public class DataSeeder implements CommandLineRunner {
         }
     }
 }
+

@@ -6,6 +6,6 @@ http:
     data: |-
       {
         "username": "mia",
-        "password": "quiz1234"
+        "password": "{{process.env.QUIZ_PASSWORD}}"
       }
   auth: inherit

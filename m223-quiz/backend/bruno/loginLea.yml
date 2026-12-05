@@ -6,7 +6,7 @@ http:
     data: |-
       {
         "username": "lea",
-        "password": "quiz1234"
+        "password": "{{process.env.QUIZ_PASSWORD}}"
       }
 
 runtime:
