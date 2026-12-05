@@ -20,6 +20,14 @@ function Navigation() {
 
       {auth ? (
         <>
+          <NavLink to="/leaderboard">
+            Rangliste
+          </NavLink>
+
+          <NavLink to="/profile">
+            Mein Profil
+          </NavLink>
+
           <span className="muted">
             {auth.username}
           </span>

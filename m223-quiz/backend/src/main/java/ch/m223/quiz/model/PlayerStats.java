@@ -35,4 +35,14 @@ public class PlayerStats {
         totalScore = totalScore + score;
         bestScore = Math.max(bestScore, score);
     }
+
+    public void recalculate(List<GameSession> games) {
+        gamesPlayed = 0;
+        totalScore = 0;
+        bestScore = 0;
+
+        for (GameSession game : games) {
+            addGame(game.getScore());
+        }
+    }
 }

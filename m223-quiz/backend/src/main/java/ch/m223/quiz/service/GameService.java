@@ -16,6 +16,12 @@ import ch.m223.quiz.repository.PlayerStatsRepository;
 import ch.m223.quiz.repository.QuestionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ch.m223.quiz.dto.LeaderboardEntryDTO;
+import ch.m223.quiz.exception.GameNotFoundException;
+import ch.m223.quiz.model.Role;
+import org.springframework.security.access.AccessDeniedException;
+
+import java.util.List;
 
 import java.time.Instant;
 
@@ -75,13 +81,85 @@ public class GameService {
     }
 
     private void updateStats(AppUser player, int score) {
-        PlayerStats stats = playerStatsRepository.findByPlayer(player)
+            PlayerStats stats = playerStatsRepository.findByPlayer(player)
+                    .orElseGet(() -> new PlayerStats(player));
+            stats.addGame(score);
+            playerStatsRepository.save(stats);
+        }
+        private void checkOwner(
+            GameSession game,
+            AppUser user) {
+
+        boolean isOwner =
+                game.getPlayer()
+                    .getUsername()
+                    .equals(user.getUsername());
+
+        boolean isAdmin =
+                user.getRole() == Role.ADMIN;
+
+        if (!isOwner && !isAdmin) {
+            throw new AccessDeniedException(
+                    "Diese Spielrunde gehört dir nicht."
+            );
+        }
+    }
+
+    private void recalculateStats(
+            AppUser player) {
+
+        PlayerStats stats = playerStatsRepository
+                .findByPlayer(player)
                 .orElseGet(() -> new PlayerStats(player));
-        stats.addGame(score);
+
+        stats.recalculate(
+                gameSessionRepository
+                        .findByPlayerUsernameOrderByPlayedAtDesc(
+                                player.getUsername()
+                        )
+        );
+
         playerStatsRepository.save(stats);
     }
 
     private GameDTO toDTO(GameSession game) {
         return new GameDTO(game.getId(), game.getPlayedAt(), game.getScore(), game.getTotal());
+    }
+
+    public List<GameDTO> getMyGames(String username) {
+        return gameSessionRepository
+                .findByPlayerUsernameOrderByPlayedAtDesc(username)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+    public List<LeaderboardEntryDTO> getLeaderboard() {
+        return playerStatsRepository.findLeaderboard();
+    }
+
+    /**
+     * Löscht eine Spielrunde mit ihren Antworten und rechnet die Statistik
+     * ihrer Person aus den übrigen Spielrunden neu, alles in einer Transaktion.
+     * Löschen darf, wem die Spielrunde gehört, und wer ADMIN ist.
+     *
+     * @param id die Nummer der Spielrunde
+     * @param username der Name aus dem Token
+     */
+    @Transactional
+    public void deleteGame(Long id, String username) {
+
+        GameSession game = gameSessionRepository
+                .findById(id)
+                .orElseThrow(() -> new GameNotFoundException(id));
+
+        AppUser user = appUserRepository
+                .findByUsername(username)
+                .orElseThrow();
+
+        checkOwner(game, user);
+
+        gameSessionRepository.delete(game);
+
+        recalculateStats(game.getPlayer());
     }
 }

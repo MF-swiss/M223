@@ -12,6 +12,8 @@ import EditQuestionPage from "./pages/EditQuestionPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import ProfilePage from "./pages/ProfilePage";
+import LeaderboardPage from "./pages/LeaderboardPage";
 
 function App() {
   return (
@@ -25,6 +27,16 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
 
         <Route element={<RequireLogin />}>
+          <Route
+            path="/profile"
+            element={<ProfilePage />}
+          />
+
+          <Route
+            path="/leaderboard"
+            element={<LeaderboardPage />}
+          />
+
           <Route element={<RequireRole role="ADMIN" />}>
             <Route
               path="/questions/new"

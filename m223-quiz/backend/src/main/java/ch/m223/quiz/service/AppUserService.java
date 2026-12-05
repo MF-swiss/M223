@@ -10,12 +10,15 @@ import org.springframework.stereotype.Service;
 import ch.m223.quiz.dto.AvailabilityDTO;
 import ch.m223.quiz.dto.LoginRequest;
 import ch.m223.quiz.dto.LoginResponse;
+import ch.m223.quiz.dto.ProfileDTO;
 import ch.m223.quiz.dto.AppUserDTO;
 import ch.m223.quiz.dto.RegisterRequest;
 import ch.m223.quiz.exception.UsernameTakenException;
 import ch.m223.quiz.model.AppUser;
+import ch.m223.quiz.model.PlayerStats;
 import ch.m223.quiz.model.Role;
 import ch.m223.quiz.repository.AppUserRepository;
+import ch.m223.quiz.repository.PlayerStatsRepository;
 
 @Service
 public class AppUserService {
@@ -23,6 +26,7 @@ public class AppUserService {
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final PlayerStatsRepository playerStatsRepository;
 
     public LoginResponse login(LoginRequest request) {
         AppUser user = appUserRepository.findByUsername(normalize(request.username()))
@@ -34,11 +38,16 @@ public class AppUserService {
         return new LoginResponse(token, user.getUsername(), user.getRole().name());
     }
 
-    public AppUserService(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder,
-            TokenService tokenService) {
+    public AppUserService(
+            AppUserRepository appUserRepository,
+            PasswordEncoder passwordEncoder,
+            TokenService tokenService,
+            PlayerStatsRepository playerStatsRepository) {
+
         this.appUserRepository = appUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
+        this.playerStatsRepository = playerStatsRepository;
     }
 
     public AppUserDTO register(RegisterRequest request) {
@@ -69,5 +78,24 @@ public class AppUserService {
         return appUserRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
+    }
+
+    public ProfileDTO getProfile(String username) {
+
+        AppUser user = appUserRepository
+                .findByUsername(username)
+                .orElseThrow();
+
+        PlayerStats stats = playerStatsRepository
+                .findByPlayer(user)
+                .orElseGet(() -> new PlayerStats(user));
+
+        return new ProfileDTO(
+                user.getUsername(),
+                user.getRole().name(),
+                stats.getGamesPlayed(),
+                stats.getBestScore(),
+                stats.getTotalScore()
+        );
     }
 }

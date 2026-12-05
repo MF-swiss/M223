@@ -85,4 +85,15 @@ public class GlobalExceptionHandler {
                 Map.of()
         );
     }
+    @ExceptionHandler(GameNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse handleGameNotFound(
+            GameNotFoundException exception) {
+
+        return new ErrorResponse(
+                404,
+                exception.getMessage(),
+                Map.of()
+        );
+    }
 }
