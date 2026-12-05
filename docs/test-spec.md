@@ -63,6 +63,8 @@ Was die Quiz-App können muss, wenn mehrere Personen sie gleichzeitig benutzen, 
 | F8 | Das Token geht mit | `lea` ist im Browser angemeldet | | `api.test.js` | |
 | F9 | Die Anmeldung ist abgelaufen | der Server antwortet 401 | | `api.test.js` | |
 | F10 | Das Recht fehlt | der Server antwortet 403 | | `api.test.js` | |
+### Stand nach 06A
+| F11 | Zwei Registrierungen mit demselben Namen im selben Moment | zwei Fenster ohne Anmeldung | einmal 201, einmal 409, egal wer zuerst ist | RegisterConflictTest | 201 und 409, grün |
 
 ## Nicht-funktionaler Fall
 
